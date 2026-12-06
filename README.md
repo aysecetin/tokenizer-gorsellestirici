@@ -50,13 +50,44 @@ The tests cover merge order, determinism, unknown characters, id consistency and
 
 ## Türkçe
 
-**Bir tokenizer'ın sözlüğünü nasıl öğrendiğini adım adım izleyin.** Bir cümle yazın, kaydırıcıyı oynatın: sıfır birleşmede cümle tek tek harflere ayrılır, en sık geçen harf çiftleri birleştikçe giderek daha büyük kelime parçalarına dönüşür.
+**Bir tokenizer'ın sözlüğünü nasıl öğrendiğini adım adım izleyin.** Bir Türkçe cümle yazın, kaydırıcıyı oynatın: sıfır birleşmede cümle tek tek harflere ayrılır, en sık geçen harf çiftleri birleştikçe giderek daha büyük kelime parçalarına dönüşür. Örneğin varsayılan cümle (`Evlerimizde kitaplarımızı okuyoruz`) 35 tokenla başlar, 60 birleşmeden sonra 14 tokena iner.
 
-[Medium'daki tokenizer yazı serimin](https://medium.com/@aysecetin) interaktif eşlikçisi olarak yaptım.
+[Medium'daki tokenizer yazı serimin](https://medium.com/@aysecetin) interaktif eşlikçisi olarak yaptım. Yığın: React 19, TypeScript, Vite ve Vitest. React dışında çalışma zamanı bağımlılığı yok.
 
-- **Eğitimi kaydırın:** Kaydırıcı, öğrenilen ilk *k* birleşmeyi uygular ve son birleşmeyi gösterir.
-- **Sonucu modelin gözüyle okuyun:** Her token sözlük id'siyle görünür. Token sayısı, karakter sayısı ve karakter/token oranı da var.
-- **Eğitim metnini değiştirin:** Birleşmeler anında yeniden öğrenilir.
-- **Bilinmeyen karakterler:** Eğitimde görülmemiş karakter `<unk>` (id 0) olur ve kırmızı çerçeve alır.
+### Neler yapabilirsiniz
 
-Bu bilinçli olarak sade bir BPE'dir: bayt değil karakter düzeyinde çalışır ve küçük bir Türkçe metinle eğitilir. Gerçek modeller bayt düzeyinde, çok büyük metinlerle eğitilir. Çalıştırmak için yukarıdaki komutlar yeterli.
+- **Eğitimi kaydırın.** Kaydırıcı, öğrenilen ilk *k* birleşmeyi uygular. Altındaki satır en son birleşmeyi ve eğitim metninde kaç kez geçtiğini gösterir, örneğin `l` + `e` → `le` (9 kez).
+- **Sonucu modelin gözüyle okuyun.** Her token sözlük id'siyle birlikte görünür. Token sayısı, karakter sayısı ve karakter/token oranı da var. Bu oran, bir tokenizer'ın bir dile ne kadar uyduğunu gösteren sayıdır.
+- **Eğitim metnini değiştirin.** Metni düzenleyince birleşmeler anında yeniden öğrenilir. Eğitim metnine daha çok Türkçe ekledikçe `lar`, `imiz`, `de` gibi ekler ve kökler oluşmaya başlar.
+- **Bilinmeyen karakterleri görün.** Eğitimde hiç görülmemiş bir karakter `<unk>` (id 0) olur ve kırmızı çerçeve alır. Varsayılan cümlede bu, `okuyoruz` kelimesindeki `y` harfidir, çünkü örnek eğitim metninde `y` yoktur.
+
+### Algoritma nasıl çalışıyor
+
+1. Metin Türkçe kurallarıyla küçük harfe çevrilir (`I` → `ı`, `İ` → `i`) ve boşluklardan kelimelere bölünür.
+2. Her kelimenin başına `▁` eklenir. Böylece kelime başı ile kelime ortasındaki parça birbirinden ayrılır. Sonra kelime karakterlerine bölünür.
+3. Metindeki bitişik her çift, kelime sıklığıyla ağırlıklandırılarak sayılır.
+4. En sık geçen çift yeni bir token olarak birleştirilir ve kaydedilir. Bu adım tekrarlanır.
+5. Yeni bir metni kodlamak için kaydedilen birleşmeler, öğrenildikleri sırayla uygulanır.
+
+Id'ler şöyle verilir: `<unk>` = 0, ardından tek karakterler, ardından birleşmeler öğrenilme sırasıyla. Yani bir tokenın id'si, kabaca ne zaman doğduğunu da söyler.
+
+Çekirdek [`src/bpe.ts`](src/bpe.ts) dosyasındadır ve React'ten habersizdir. [`src/App.tsx`](src/App.tsx) yalnızca `train` ve `encode` fonksiyonlarını çağırır.
+
+### Kararlar ve sınırlar
+
+- **Bayt değil, karakter düzeyi.** Gerçek tokenizer'lar (GPT tarzı) baytlardan başlar, bu yüzden her girdiyi kodlayabilir. Burada karakterlerden başlıyorum: görüntü okunaklı kalıyor ama `<unk>` gerekiyor. Bu bilinçli bir tercih, çünkü amaç öğretmek.
+- **Hiçbir çift tekrar etmediğinde eğitim durur.** Bir kez görülen çift dil hakkında bir şey öğretmez. Eğitim, metni ezberlemek yerine erken biter. Örnek metinle bu 60 birleşmedir.
+- **Eşitlikte deterministik sonuç.** İki çift eşit sıklıktaysa sözlük sırasına göre küçük olan kazanır. Aynı metin her seferinde aynı sözlüğü verir. Bunun için bir test var.
+- **Küçük eğitim metni.** Örnek metin birkaç düzine Türkçe kelimeden oluşur. Ek öğrenmeyi (`lar`, `imiz`, `de`) göstermeye yeter ama gerçek alt kelime istatistiğine yaklaşmaz. Birleşme sayısı 200 ile sınırlı ve her düzenlemede baştan öğrenilir. Bu boyutta anlık, büyük bir metinde bir worker gerekir.
+- **Ön tokenizasyon kuralı yok.** Noktalama kelimeye bitişik kalır. Üretimdeki tokenizer'lar önce bir düzenli ifadeyle bunları ayırır.
+
+### Çalıştırma
+
+```bash
+npm install
+npm run dev      # geliştirme sunucusu
+npm test         # BPE birim testleri (8)
+npm run build    # tip denetimi ve üretim derlemesi
+```
+
+Testler birleşme sırasını, deterministikliği, bilinmeyen karakterleri, id tutarlılığını ve Türkçe `I`/`ı` küçültmesini kapsar.
