@@ -2,7 +2,7 @@
 
 **Watch a tokenizer learn its vocabulary, one merge at a time.** Type a Turkish sentence, drag the slider, and see it fall apart into single characters at zero merges and grow into whole word pieces as the most frequent character pairs get merged.
 
-*[Türkçe açıklama aşağıda](#türkçe)*
+**[Live demo](https://aysecetin.github.io/tokenizer-gorsellestirici/)** · *[Türkçe açıklama aşağıda](#türkçe)*
 
 <p align="center"><img src="docs/screenshot.png" width="720" alt="The visualizer: a sentence split into colored tokens with their ids, a merge slider at 60 of 60, and the list of learned merges"></p>
 
