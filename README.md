@@ -1,5 +1,11 @@
 # BPE Tokenizer Visualizer
 
+[![CI](https://github.com/aysecetin/tokenizer-gorsellestirici/actions/workflows/ci.yml/badge.svg)](https://github.com/aysecetin/tokenizer-gorsellestirici/actions/workflows/ci.yml)
+![React 19](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-8-brightgreen)
+
 **Watch a tokenizer learn its vocabulary, one merge at a time.** Type a Turkish sentence, drag the slider, and see it fall apart into single characters at zero merges and grow into whole word pieces as the most frequent character pairs get merged.
 
 **[Live demo](https://aysecetin.github.io/tokenizer-gorsellestirici/)** · *[Türkçe açıklama aşağıda](#türkçe)*
