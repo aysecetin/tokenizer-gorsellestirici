@@ -50,6 +50,8 @@ npm test         # BPE unit tests (8)
 npm run build    # type-check and production build
 ```
 
+Every push to `main` runs the tests and deploys the site to GitHub Pages ([`deploy.yml`](.github/workflows/deploy.yml)).
+
 The tests cover merge order, determinism, unknown characters, id consistency and Turkish `I`/`ı` lowercasing.
 
 ---
@@ -95,5 +97,7 @@ npm run dev      # geliştirme sunucusu
 npm test         # BPE birim testleri (8)
 npm run build    # tip denetimi ve üretim derlemesi
 ```
+
+`main`'e her gönderimde testler çalışır ve site GitHub Pages'e yayınlanır ([`deploy.yml`](.github/workflows/deploy.yml)).
 
 Testler birleşme sırasını, deterministikliği, bilinmeyen karakterleri, id tutarlılığını ve Türkçe `I`/`ı` küçültmesini kapsar.
